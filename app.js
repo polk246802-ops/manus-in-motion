@@ -36,9 +36,10 @@
   const pol = document.featurePolicy || document.permissionsPolicy; if (navigator.mediaDevices?.getDisplayMedia && window.top === window && (!pol || pol.allowsFeature('display-capture'))) { $('screen').hidden = false; $('screen').onclick = () => go(() => tr.screen(), '공유 멈추기'); }
 
   // 사용법 창: 처음 열면 뜨고, 끄기로 하면 이 브라우저에서는 단추로만 연다
+  const pop = (d, h) => { d.showModal(); $(h).focus({ preventScroll: true }); d.scrollTop = 0; }; // 브라우저가 첫 단추로 내려가지 않고 제목부터 보이게
   const G = $('guide'), KEY = 'manus-guide-off'; let skip = false; try { skip = localStorage.getItem(KEY) === '1'; } catch (e) { }
   $('g-skip').checked = skip; $('g-skip').onchange = e => { try { e.target.checked ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (x) { } };
-  $('help').onclick = () => G.showModal(); $('g-demo').onclick = () => G.close(); $('g-cam').onclick = () => { G.close(); $('start').click(); scrollTo(0, 0); }; G.onclick = e => { if (e.target === G) G.close(); }; if (!skip) G.showModal();
+  $('help').onclick = () => pop(G, 'g-t'); $('g-demo').onclick = () => G.close(); $('g-cam').onclick = () => { G.close(); $('start').click(); scrollTo(0, 0); }; G.onclick = e => { if (e.target === G) G.close(); }; if (!skip) pop(G, 'g-t');
 
   // 신경 손상 모드
   const NG = $('nerveguide'), look = az => { home(); const d = cam.position.z; cam.position.set(Math.sin(az * deg) * d, 0, Math.cos(az * deg) * d); orb.update(); };
@@ -51,7 +52,7 @@
     $('l-name').textContent = lesion.n; $('l-sign').textContent = lesion.sign; $('l-dead').textContent = dead.join(' · '); const s = lesion.src; $('l-src').hidden = !s; if (s) { $('l-src').textContent = s[0]; $('l-src').href = s[1].startsWith('http') ? s[1] : 'https://doi.org/' + s[1]; }
     $('l-see').innerHTML = lesion.see.map(n => `<button type="button">${n}</button>`).join(''); if (!live) { pick('view', view = 'palm'); show(lesion.see[0]); }
   };
-  $('l-open').onclick = () => NG.showModal(); NG.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { hurt(b.dataset.k); NG.close(); scrollTo(0, 0); } else if (e.target === NG) NG.close(); }; $('l-close').onclick = () => NG.close(); $('l-heal').onclick = $('l-heal2').onclick = () => { hurt(null); NG.close(); };
+  $('l-open').onclick = () => pop(NG, 'l-t'); NG.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { hurt(b.dataset.k); NG.close(); scrollTo(0, 0); } else if (e.target === NG) NG.close(); }; $('l-close').onclick = () => NG.close(); $('l-heal').onclick = $('l-heal2').onclick = () => { hurt(null); NG.close(); };
   $('l-see').onclick = e => { if (e.target.tagName !== 'BUTTON') return; if (live) off(); show(e.target.textContent); if (innerWidth < 821) scrollTo(0, 0); };
 
   // 자세 섞기와 각속도
