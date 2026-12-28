@@ -8,13 +8,15 @@
   const home = () => { cam.position.set(0, 0, stage.clientWidth < 600 ? 1.02 : .9); orb.target.set(0, 0, 0); orb.update(); };
   const size = () => { const w = stage.clientWidth, h = stage.clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(size); ro.observe(stage); size(); home(); $('reset').onclick = home;
 
-  const tr = new Tracker($('video'), $('view2d')); let hand, layer = 'all', nvOn = { vessel: true, nerve: true }, view = 'follow', wrist = false, ref = null, demo = 0, live = false, seen = 0;
+  const tr = new Tracker($('video'), $('view2d')); let hand, layer = 'all', nvOn = { vessel: null, nerve: null }, view = 'follow', wrist = false, ref = null, demo = 0, live = false, seen = 0;
   const pick = (id, v) => [...$(id).children].forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('layer').onclick = e => { const v = e.target.dataset.v; if (v) { pick('layer', layer = v); hand && hand.layer(v); tagT = -9; } }; $('view').onclick = e => { const v = e.target.dataset.v; if (v) { pick('view', view = v); home(); } }; pick('layer', layer); pick('view', view);
+  $('layer').onclick = e => { const v = e.target.dataset.v; if (v) { pick('layer', layer = v); hand && hand.layer(v); nv(); } }; $('view').onclick = e => { const v = e.target.dataset.v; if (v) { pick('view', view = v); home(); } }; pick('layer', layer); pick('view', view);
   // 휴대폰의 '보기' 단추: 고르면 접혀서 모형을 가리지 않는다
   const fold = o => { $('tools').classList.toggle('open', o); $('more').setAttribute('aria-expanded', o); $('more').textContent = o ? '접기' : '보기: ' + $('layer').querySelector('.on').textContent; };
   $('more').onclick = () => fold(!$('tools').classList.contains('open')); for (const k of ['layer', 'view', 'wrist']) $(k).addEventListener('click', () => fold(false)); $('gl').addEventListener('pointerdown', () => fold(false));
-  for (const k of ['vessel', 'nerve']) $(k).onclick = () => { nvOn[k] = !nvOn[k]; $(k).setAttribute('aria-pressed', nvOn[k]); hand && hand.show(nvOn.vessel, nvOn.nerve); tagT = -9; };
+  // 처음에는 근육만 보인다. 단추를 누르기 전까지는 투시에서 혈관·신경이, 신경 손상에서 신경이 저절로 켜진다
+  const nvShown = k => nvOn[k] ?? (layer === 'glass' || (k === 'nerve' && !!lesion)), nv = () => { for (const k of ['vessel', 'nerve']) $(k).setAttribute('aria-pressed', nvShown(k)); hand && hand.show(nvShown('vessel'), nvShown('nerve')); tagT = -9; };
+  for (const k of ['vessel', 'nerve']) $(k).onclick = () => { nvOn[k] = !nvShown(k); nv(); };
   $('wrist').onclick = () => { wrist = !wrist; ref = null; $('wrist').setAttribute('aria-pressed', wrist); if (live && wrist) say('지금 손 자세를 손목 중립으로 잡았습니다'); };
   $('demos').innerHTML = DEMOS.map((d, i) => `<button type="button" data-i="${i}">${d.n}</button>`).join(''); const mark = () => [...$('demos').children].forEach((b, i) => b.classList.toggle('on', !live && i === demo));
   let t0 = 0, auto = true; $('demos').onclick = e => { const i = e.target.dataset.i; if (i === undefined) return; held = false; if (live) off(); demo = +i; auto = false; t0 = clock; mark(); say(DEMOS[demo].n + ' 반복 중'); };
@@ -43,7 +45,7 @@
   const show = n => { const i = DEMOS.findIndex(d => d.n === n); if (live) return; held = false; look(lesion.azs?.[n] ?? lesion.az); demo = i; auto = false; t0 = clock; mark(); say(`${lesion.s} 손상, ${n}`); [...$('l-see').children].forEach(b => b.classList.toggle('on', b.textContent === n)); };
   $('l-list').innerHTML = Object.entries(LESIONS).map(([k, l]) => `<button type="button" data-k="${k}"><b>${l.n}</b><span>${l.at}</span></button>`).join('');
   const hurt = k => {
-    const was = lesion; lesion = LESIONS[k] || null; tagT = listT = -9; if (hand) hand.setLesion(lesion); $('l-open').textContent = lesion ? '손상: ' + lesion.s : '신경 손상'; $('l-open').classList.toggle('on', !!lesion); $('l-card').hidden = $('l-heal').hidden = !lesion; [...$('l-list').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    const was = lesion; lesion = LESIONS[k] || null; tagT = listT = -9; if (hand) hand.setLesion(lesion); nv(); $('l-open').textContent = lesion ? '손상: ' + lesion.s : '신경 손상'; $('l-open').classList.toggle('on', !!lesion); $('l-card').hidden = $('l-heal').hidden = !lesion; [...$('l-list').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
     if (!lesion) { if (was && !live) { pick('view', view = 'follow'); home(); auto = true; t0 = clock; say('준비된 동작을 보여 주는 중'); } return; }
     const dead = Object.keys(MUSCLES).filter(m => deadRays(lesion, m).some(x => x)).map(m => m === 'FDP' && !deadRays(lesion, m).every(x => x) ? `FDP (${lesion.dead.includes('ain') ? 'index, middle' : 'ring, little'})` : MUSCLES[m].name.replace(' (', ', ').replace(')', ''));
     $('l-name').textContent = lesion.n; $('l-sign').textContent = lesion.sign; $('l-dead').textContent = dead.join(' · '); const s = lesion.src; $('l-src').hidden = !s; if (s) { $('l-src').textContent = s[0]; $('l-src').href = s[1].startsWith('http') ? s[1] : 'https://doi.org/' + s[1]; }
@@ -109,6 +111,6 @@
 
   (async () => {
     const r = await fetch('data/hand-rig.json'); if (!r.ok) throw Error(r.status); const rd = r.body.getReader(), dec = new TextDecoder; let s = '', n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; s += dec.decode(value, { stream: true }); $('bar').value = n / 3128363 * 100; }
-    hand = new Hand(JSON.parse(s)); scene.add(hand.flip); hand.setLesion(lesion); hand.layer(layer); hand.show(nvOn.vessel, nvOn.nerve); $('load').hidden = true; mark(); requestAnimationFrame(loop);
+    hand = new Hand(JSON.parse(s)); scene.add(hand.flip); hand.setLesion(lesion); hand.layer(layer); nv(); $('load').hidden = true; mark(); requestAnimationFrame(loop);
   })().catch(e => { console.error(e); $('load').firstElementChild.textContent = '3D 모형을 불러오지 못했습니다. 새로고침해 주세요.'; });
 }
