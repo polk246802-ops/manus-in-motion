@@ -8,7 +8,7 @@
   const home = () => { cam.position.set(0, 0, stage.clientWidth < 600 ? 1.02 : .9); orb.target.set(0, 0, 0); orb.update(); };
   const size = () => { const w = stage.clientWidth, h = stage.clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(size); ro.observe(stage); size(); home(); $('reset').onclick = home;
 
-  const tr = new Tracker($('video'), $('view2d')); let hand, layer = 'all', nvOn = { vessel: null, nerve: null }, view = 'follow', wrist = false, ref = null, demo = 0, live = false, seen = 0;
+  const tr = new Tracker($('video'), $('view2d')); let hand, layer = 'all', nvOn = { vessel: null, nerve: null }, view = 'follow', wrist = false, ref = null, demo = 0, live = false, seen = 0, said;
   const pick = (id, v) => [...$(id).children].forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('layer').onclick = e => { const v = e.target.dataset.v; if (v) { pick('layer', layer = v); hand && hand.layer(v); nv(); } }; $('view').onclick = e => { const v = e.target.dataset.v; if (v) { pick('view', view = v); home(); } }; pick('layer', layer); pick('view', view);
   // 휴대폰의 '보기' 단추: 고르면 접혀서 모형을 가리지 않는다
@@ -89,7 +89,7 @@
       if (r) {
         const p = solve(r.P), q = p.frame.q; hasW = wrist; if (wrist) [p.wf, p.wd] = wristOf(q).map((x, i) => Math.max(i ? -40 : -75, Math.min(i ? 30 : 80, x))); const a = flatP(p), t = now / 1000;
         if (prev && t > prev.t) { const k = Math.min(1, (t - prev.t) * 10); vel = a.map((x, i) => { const o = vel ? vel[i] : 0; return o + ((x - prev.a[i]) / (t - prev.t) - o) * k; }); } else vel = null; prev = { a, t }; tgt = a;
-        hand.flip.scale.x = r.right === tr.mirror ? 1 : -1; want.copy(q); if (!seen) say(r.right ? '오른손을 따라 하는 중' : '왼손을 따라 하는 중'); seen = clock; window.__t.p = p;
+        hand.flip.scale.x = r.right === tr.mirror ? 1 : -1; want.copy(q); if (!seen || said !== r.right) say(r.right ? '오른손을 따라 하는 중' : '왼손을 따라 하는 중'); said = r.right; seen = clock; window.__t.p = p;
       } else if (r === null) { vel = null; prev = null; if (!seen || clock - seen > .8) { say('손이 보이지 않습니다. 손 전체를 화면에 넣어 주세요'); seen = 0; } }
     } else {
       const T = 4.6, e = (clock - t0) % T, k = step(.3, 1.3, e) * (1 - step(3.4, 4.3, e)); if (auto && clock - t0 > T) { t0 = clock; demo = (demo + 1) % DEMOS.length; mark(); }
