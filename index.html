@@ -14,6 +14,7 @@
 <body>
 <dialog id="guide" aria-labelledby="g-t">
   <h2 id="g-t" tabindex="-1" autofocus>3D hand model</h2>
+  <p class="by">.made with claude code<br>.medical.singularity</p>
   <p class="lead">내 손을 움직이면 해부 모형이 그대로 따라 하고, 그 동작의 주동근이 빛납니다.</p>
   <ol>
     <li><b>웹캠을 켭니다</b>카메라 사용을 묻는 창이 뜨면 허용을 누릅니다.</li>
@@ -37,7 +38,7 @@
   <canvas id="gl" aria-label="돌려 볼 수 있는 3D 손 모형"></canvas>
   <svg id="lines" aria-hidden="true"></svg>
   <div id="tags" aria-hidden="true"></div>
-  <header><h1>3D hand model</h1><p id="state" aria-live="polite">준비된 동작을 보여 주는 중</p></header>
+  <header><h1>3D hand model</h1><p class="by">.made with claude code<br>.medical.singularity</p><p id="state" aria-live="polite">준비된 동작을 보여 주는 중</p></header>
   <div id="load"><p>3D 모형을 불러오는 중</p><progress id="bar" max="100" value="0"></progress></div>
   <div id="tools">
     <div class="seg" id="layer" role="group" aria-label="보이는 층"><button data-v="all" type="button">전체</button><button data-v="deep" type="button">깊은 층</button><button data-v="intrinsic" type="button">Intrinsic</button><button data-v="glass" type="button">투시</button><button data-v="bone" type="button">뼈·인대</button></div>
