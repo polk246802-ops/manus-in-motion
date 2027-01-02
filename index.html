@@ -14,7 +14,7 @@
 <body>
 <dialog id="guide" aria-labelledby="g-t">
   <h2 id="g-t" tabindex="-1" autofocus>3D hand model</h2>
-  <p class="by">.made with claude code<br>.medical.singularity</p>
+  <p class="by">.medical.singularity</p>
   <p class="lead">내 손을 움직이면 해부 모형이 그대로 따라 하고, 그 동작의 주동근이 빛납니다.</p>
   <ol>
     <li><b>웹캠을 켭니다</b>카메라 사용을 묻는 창이 뜨면 허용을 누릅니다.</li>
@@ -38,7 +38,7 @@
   <canvas id="gl" aria-label="돌려 볼 수 있는 3D 손 모형"></canvas>
   <svg id="lines" aria-hidden="true"></svg>
   <div id="tags" aria-hidden="true"></div>
-  <header><h1>3D hand model</h1><p class="by">.made with claude code<br>.medical.singularity</p><p id="state" aria-live="polite">준비된 동작을 보여 주는 중</p></header>
+  <header><h1>3D hand model</h1><p class="by">.medical.singularity</p><p id="state" aria-live="polite">준비된 동작을 보여 주는 중</p></header>
   <div id="load"><p>3D 모형을 불러오는 중</p><progress id="bar" max="100" value="0"></progress></div>
   <div id="tools">
     <div class="seg" id="layer" role="group" aria-label="보이는 층"><button data-v="all" type="button">전체</button><button data-v="deep" type="button">깊은 층</button><button data-v="intrinsic" type="button">Intrinsic</button><button data-v="glass" type="button">투시</button><button data-v="bone" type="button">뼈·인대</button></div>
@@ -81,7 +81,7 @@
     <p>신경은 주동근을 지배하는 본줄기만 밝힙니다. 근육으로 들어가는 가는 운동 가지는 원본에 없습니다. FPB deep head는 median과 ulnar의 이중 지배가 가장 흔해 둘 다 켭니다(<a href="https://doi.org/10.2174/1874325001711011321">Caetano 2017</a>). ECRB는 radial nerve의 deep branch로 표시했지만 개인차가 있습니다(<a href="https://doi.org/10.1155/2021/8691114">Jeon 2021</a>). 3rd lumbrical은 ulnar로 표시했지만 median과의 이중 지배도 흔합니다(<a href="https://doi.org/10.1002/mus.25209">Muscle Nerve 2017</a>). 신경 손상의 진단에는 쓸 수 없습니다.</p>
     <p>신경 손상 보기의 관절 각도는 모양을 보이려고 정한 값이며 측정값이 아닙니다. 회색 신경은 손상 부위보다 원위이고, 회색 근육은 마비된 근육입니다.</p>
     <p>혈관과 신경은 한 사람의 표준 모형입니다. 변이가 많은 부위라 천자나 nerve block의 위치 판단에 쓸 수 없습니다. 신경과 가는 혈관은 잘 보이게 실제보다 굵게 그렸고, 관절을 따라 휘는 모습은 계산한 것이라 실제 excursion과 다릅니다.</p>
-    <p>근육 작용: StatPearls <a href="https://www.ncbi.nlm.nih.gov/books/NBK537229/">Hand Muscles</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK534772/">Hand Interossei Muscles</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK536975/">Forearm Muscles</a>. 지배 신경: StatPearls <a href="https://www.ncbi.nlm.nih.gov/books/NBK525956/">Anterior Interosseous Syndrome</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK541046/">Posterior Interosseous Nerve Syndrome</a>, Hand Interossei Muscles. 모형: Z-Anatomy, BodyParts3D © The Database Center for Life Science, CC BY-SA 4.0. 손 인식: Google MediaPipe, Apache 2.0.</p>
+    <p>근육 작용: StatPearls <a href="https://www.ncbi.nlm.nih.gov/books/NBK537229/">Hand Muscles</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK534772/">Hand Interossei Muscles</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK536975/">Forearm Muscles</a>. 지배 신경: StatPearls <a href="https://www.ncbi.nlm.nih.gov/books/NBK525956/">Anterior Interosseous Syndrome</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK541046/">Posterior Interosseous Nerve Syndrome</a>, Hand Interossei Muscles. 모형: Z-Anatomy, BodyParts3D © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. 원본을 단순화하고, 나누고, 관절에 묶어 움직이게 수정했습니다. 수정한 모형도 같은 라이선스를 따릅니다. 손 인식: Google MediaPipe, Apache 2.0.</p>
   </details>
 </aside>
 <script src="vendor/three.min.js"></script>
